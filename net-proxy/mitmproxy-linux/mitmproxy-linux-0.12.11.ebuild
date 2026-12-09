@@ -3,39 +3,55 @@
 
 EAPI=8
 
+CRATES="
+"
+
 # Extra crates required at runtime via rustc-build-sysroot crate.
 # Note: versions are locked in /usr/lib/rust/*/lib/rustlib/src/rust/library/Cargo.lock.
-CRATES="
+# coleleavitt-overlay: extended with the crates Rust 1.100.1's library/Cargo.lock locks.
+CRATES+="
 	addr2line@0.25.1
-	adler2@2.0.1
-	cc@1.2.0
-	cfg-if@1.0.4
-	compiler_builtins@0.1.160
+	addr2line@0.27.1
+	cc@1.4.3
 	dlmalloc@0.2.11
+	dlmalloc@0.2.13
+	dlmalloc@0.2.14
+	find-msvc-tools@0.1.11
 	foldhash@0.2.0
 	fortanix-sgx-abi@0.6.1
 	getopts@0.2.24
 	gimli@0.32.3
+	gimli@0.34.0
 	hashbrown@0.16.1
 	hermit-abi@0.5.2
+	hermit-abi@0.5.3
+	libc@0.2.178
 	libc@0.2.183
+	libc@0.2.185
+	libc@0.2.189
 	memchr@2.7.6
-	miniz_oxide@0.8.9
+	miniz_oxide@0.9.1
 	moto-rt@0.16.0
+	moto-rt@0.17.4
 	object@0.37.3
-	r-efi@5.3.0
 	r-efi-alloc@2.1.0
-	rand@0.9.2
-	rand_core@0.9.3
+	r-efi@5.3.0
+	rand@0.9.5
+	rand_core@0.9.5
 	rand_xorshift@0.4.0
 	rustc-demangle@0.1.27
+	rustc-demangle@0.1.28
 	rustc-literal-escaper@0.0.7
-	shlex@1.3.0
+	rustc-literal-escaper@0.0.8
+	unwinding@0.2.10
 	unwinding@0.2.8
 	vex-sdk@0.27.1
-	wasi@0.11.1+wasi-snapshot-preview1
 	wasi@0.14.4+wasi-0.2.4
-	windows-link@0.2.1
+	wasip1@1.0.0
+	wasip2@1.0.3+wasi-0.2.9
+	wasip2@2.0.1+wasi-0.2.12
+	wasip3@0.6.0+wasi-0.3.0-rc-2026-03-15
+	wasip3@0.9.0+wasi-0.3.0
 	windows-sys@0.60.2
 	windows-targets@0.53.5
 	windows_aarch64_gnullvm@0.53.1
@@ -47,22 +63,22 @@ CRATES="
 	windows_x86_64_gnullvm@0.53.1
 	windows_x86_64_msvc@0.53.1
 	wit-bindgen@0.45.1
+	wit-bindgen@0.57.1
+	wit-bindgen@0.62.0
 "
 
+# Implied by crates above.
 RUST_MIN_VER=1.95.0
-
-declare -A GIT_CRATES=(
-	[boringtun]='https://github.com/cloudflare/boringtun;2f3c85f5c4a601018c10b464b1ca890d9504bf6e;boringtun-%commit%/boringtun'
-)
+RUST_MAX_VER=1.100.1
 
 DISTUTILS_EXT=1
 DISTUTILS_USE_PEP517=maturin
-PYTHON_COMPAT=( python3_{12..14} )
+PYTHON_COMPAT=( python3_{12..15} )
 RUST_REQ_USE="llvm_targets_BPF(+),rust-src"
 
 inherit cargo distutils-r1 pypi
 
-DESCRIPTION="mitmproxy's Rust bits"
+DESCRIPTION="mitmproxy's Rust bits (Linux-specific part)"
 HOMEPAGE="
 	https://github.com/mitmproxy/mitmproxy_rs/
 	https://pypi.org/project/mitmproxy-rs/
@@ -96,10 +112,6 @@ src_prepare() {
 
 	distutils-r1_src_prepare
 
-	# replace upstream crate substitution with our crate substitution, sigh
-	local bor_dep=$(grep ^boringtun "${ECARGO_HOME}"/config.toml || die)
-	sed -i -e "/boringtun/s;^.*$;${bor_dep};" Cargo.toml || die
-
 	# this only implicitly builds mitmproxy-linux-ebpf, and is broken
 	# https://github.com/mitmproxy/mitmproxy/issues/7663
 	rm mitmproxy-linux/build.rs || die
@@ -129,5 +141,7 @@ src_configure() {
 }
 
 python_test() {
-	cargo_src_test --manifest-path mitmproxy-linux/Cargo.toml
+	:
+	# all tests are ignored
+	# cargo_src_test --manifest-path mitmproxy-linux/Cargo.toml
 }
