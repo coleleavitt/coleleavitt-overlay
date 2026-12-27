@@ -72,7 +72,6 @@ emerge -av app-editors/cursor
 | `sys-firmware/edk2` | EDK II UEFI firmware. |
 | `sys-firmware/uefitool` | UEFITool (auto-updated). |
 | `www-client/ladybird-bin` | Ladybird browser, official Ubuntu 26.04 `.deb` with its bundled ICU renamed (auto-updated). |
-| `www-client/torbrowser` | Tor Browser (auto-updated from the Tor Project AUS API). |
 | `www-client/zen-browser-bin` | Zen Browser (auto-updated). |
 | `x11-drivers/nvidia-drivers` | NVIDIA drivers. |
 
@@ -104,14 +103,12 @@ Each package is a matrix entry describing how to detect its latest version
 | `ngrok_changelog` | read latest ngrok Agent version from the official changelog |
 | `mozilla_esr` | Mozilla ESR product-details |
 | `spirv_per_slot` | newest SPIRV tag per LLVM slot |
-| `torbrowser_torproject` | Tor Project AUS download API |
 | `cursor_api` | Cursor official download API (version **and** build commit) |
 
 Most packages are bumped by the generic `.github/scripts/bump-package.sh`.
 Packages whose distfile URLs need more than a version string use a dedicated
 script:
 
-- `bump-torbrowser.sh` — templates `www-client/torbrowser` from Tor Project release data.
 - `bump-cursor.sh` — bumps `app-editors/cursor`, rewriting both the version and the upstream build commit (`BUILD_ID`).
 
 To trigger an update by hand: **Actions → Auto-update packages → Run workflow**,

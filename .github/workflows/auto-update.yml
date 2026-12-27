@@ -27,7 +27,6 @@ on:
           - bpf-linker
           - cmake
           - spirv-llvm-translator
-          - torbrowser
           - nvidia-drivers
         default: all
       version:
@@ -239,22 +238,6 @@ jobs:
             llvm_min: ''
             llvm_style: ''
 
-          # ── torbrowser ──
-          # Tracks Tor Project's AUS API directly (no MeisterP dependency).
-          # bump-torbrowser.sh templates the ebuild from version variables
-          # derived from the Tor Project's release infrastructure, patches
-          # LLVM_COMPAT, and applies clang>=22 compatibility patches.
-          - package: torbrowser
-            category: www-client
-            pkg_name: torbrowser
-            check_type: torbrowser_torproject
-            check_repo: MeisterP/torbrowser-overlay
-            check_path: www-client/torbrowser
-            downloads: '[]'
-            llvm_enabled: true
-            llvm_min: ''
-            llvm_style: mirror
-
           # ── nvidia-drivers ──
           # Kernel modules come from a fork pinned to one commit. Detection
           # reads NVIDIA_VERSION from version.mk at the branch head, so the
@@ -305,7 +288,6 @@ jobs:
           CHECK_URL: ${{ matrix.check_url }}
           CHECK_REGEX: ${{ matrix.check_regex }}
           CHECK_REPO: ${{ matrix.check_repo }}
-          CHECK_PATH: ${{ matrix.check_path }}
           CHECK_TAG: ${{ matrix.check_tag }}
           STRIP_V: ${{ matrix.strip_v }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -394,17 +376,6 @@ jobs:
                   echo "update-needed=false" >> $GITHUB_OUTPUT
                 fi
                 ;;
-              torbrowser_torproject)
-                TOR_DL_JSON=$(curl -sL "https://aus1.torproject.org/torbrowser/update_3/release/downloads.json")
-                TOR_PV_UPSTREAM=$(echo "$TOR_DL_JSON" | jq -r '.version')
-                TBB_TAG=$(echo "$TOR_DL_JSON" | jq -r '.tag')
-                if [ -n "$TOR_PV_UPSTREAM" ] && [ "$TOR_PV_UPSTREAM" != "null" ]; then
-                  BUILD_SUFFIX="${TBB_TAG#tbb-${TOR_PV_UPSTREAM}-}"
-                  FF_VER=$(curl -sL "https://gitlab.torproject.org/api/v4/projects/tpo%2Fapplications%2Ftor-browser-build/repository/files/projects%2Ffirefox%2Fconfig/raw?ref=${TBB_TAG}" | grep 'firefox_platform_version' | grep -oP "'\K[^']+")
-                  TOR_PV_NODOTS="${TOR_PV_UPSTREAM//./}"
-                  LATEST="${FF_VER}_p${TOR_PV_NODOTS}"
-                fi
-                ;;
             esac
 
             if [ "$CHECK_TYPE" != "spirv_per_slot" ]; then
@@ -430,7 +401,7 @@ jobs:
 
       # ── Bump ebuild using shared script (standard packages) ──
       - name: Bump ${{ matrix.category }}/${{ matrix.pkg_name }}
-        if: steps.check.outputs.update-needed == 'true' && matrix.check_type != 'spirv_per_slot' && matrix.check_type != 'torbrowser_torproject' && matrix.check_type != 'cursor_api' && matrix.check_type != 'zen_twilight' && matrix.check_type != 'nvidia_fork'
+        if: steps.check.outputs.update-needed == 'true' && matrix.check_type != 'spirv_per_slot' && matrix.check_type != 'cursor_api' && matrix.check_type != 'zen_twilight' && matrix.check_type != 'nvidia_fork'
         env:
           PKG_CATEGORY: ${{ matrix.category }}
           PKG_NAME: ${{ matrix.pkg_name }}
@@ -478,19 +449,6 @@ jobs:
         run: |
           bash .github/scripts/bump-nvidia-fork.sh
           bash .github/scripts/check-nvidia-pin.sh
-
-      # ── Bump torbrowser via overlay-mirror script ──
-      - name: Bump ${{ matrix.category }}/${{ matrix.pkg_name }} (overlay mirror)
-        if: steps.check.outputs.update-needed == 'true' && matrix.check_type == 'torbrowser_torproject'
-        env:
-          PKG_CATEGORY: ${{ matrix.category }}
-          PKG_NAME: ${{ matrix.pkg_name }}
-          VERSION: ${{ steps.check.outputs.version }}
-          CURRENT: ${{ steps.check.outputs.current }}
-          UPSTREAM_REPO: ${{ matrix.check_repo }}
-          UPSTREAM_PATH: ${{ matrix.check_path }}
-          LLVM_MAX: ${{ needs.detect-llvm.outputs.llvm_max }}
-        run: bash .github/scripts/bump-torbrowser.sh
 
       # ── Bump spirv-llvm-translator per LLVM slot ──
       - name: Bump spirv-llvm-translator per slot
