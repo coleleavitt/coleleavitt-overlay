@@ -186,7 +186,7 @@ jobs:
             check_type: github
             check_repo: uutils/coreutils
             strip_v: false
-            downloads: '[{"url":"https://github.com/uutils/coreutils/archive/refs/tags/{VERSION}.tar.gz","filename":"uutils-coreutils-{VERSION}.tar.gz"}]'
+            downloads: '[{"url":"https://github.com/uutils/coreutils/archive/refs/tags/{VERSION}.tar.gz","filename":"uutils-coreutils-{VERSION}.tar.gz"},{"url":"https://github.com/gentoo-crate-dist/coreutils/releases/download/{VERSION}/coreutils-{VERSION}-crates.tar.xz","filename":"coreutils-{VERSION}-crates.tar.xz"}]'
             llvm_enabled: true
             llvm_min: 17
             llvm_style: range
@@ -210,7 +210,7 @@ jobs:
             check_type: github
             check_repo: aya-rs/bpf-linker
             strip_v: true
-            downloads: '[{"url":"https://github.com/aya-rs/bpf-linker/archive/refs/tags/v{VERSION}.tar.gz","filename":"bpf-linker-{VERSION}.tar.gz"}]'
+            downloads: '[{"url":"https://github.com/aya-rs/bpf-linker/archive/refs/tags/v{VERSION}.tar.gz","filename":"bpf-linker-{VERSION}.gh.tar.gz"},{"url":"https://github.com/gentoo-crate-dist/bpf-linker/releases/download/v{VERSION}/bpf-linker-{VERSION}-crates.tar.xz","filename":"bpf-linker-{VERSION}-crates.tar.xz"}]'
             llvm_enabled: true
             llvm_min: 20
             llvm_style: range
@@ -222,7 +222,7 @@ jobs:
             check_type: github
             check_repo: Kitware/CMake
             strip_v: true
-            downloads: '[{"url":"https://github.com/Kitware/CMake/releases/download/v{VERSION}/cmake-{VERSION}.tar.gz","filename":"cmake-{VERSION}.tar.gz"}]'
+            downloads: '[{"url":"https://github.com/Kitware/CMake/releases/download/v{VERSION}/cmake-{VERSION}.tar.gz","filename":"cmake-{VERSION}.tar.gz"},{"url":"https://github.com/Kitware/CMake/releases/download/v{VERSION}/cmake-{VERSION}-SHA-256.txt","filename":"cmake-{VERSION}-SHA-256.txt"},{"url":"https://github.com/Kitware/CMake/releases/download/v{VERSION}/cmake-{VERSION}-SHA-256.txt.asc","filename":"cmake-{VERSION}-SHA-256.txt.asc"}]'
             llvm_enabled: false
             llvm_min: ''
             llvm_style: ''
