@@ -63,23 +63,6 @@ for asset in zen.linux-x86_64.tar.xz zen.linux-aarch64.tar.xz; do
   fi
 done
 
-if [[ "${DRY_RUN:-false}" != "true" ]]; then
-  if ! gh release view "${MIRROR_TAG}" --repo "${MIRROR_REPOSITORY}" >/dev/null 2>&1; then
-    gh release create "${MIRROR_TAG}" \
-      --repo "${MIRROR_REPOSITORY}" \
-      --target "${GITHUB_SHA:-master}" \
-      --title "Zen Twilight ${VERSION}" \
-      --notes "Immutable mirror of Zen Twilight ${VERSION} from ${UPSTREAM_REPOSITORY}:${UPSTREAM_TAG}."
-  fi
-  gh release upload "${MIRROR_TAG}" \
-    --repo "${MIRROR_REPOSITORY}" \
-    --clobber \
-    "${WORK_DIR}/zen.linux-x86_64.tar.xz" \
-    "${WORK_DIR}/zen.linux-aarch64.tar.xz"
-else
-  echo "DRY_RUN=true: skipping mirror release creation/upload"
-fi
-
 cd "${PKG_DIR}"
 TEMPLATE=$(find . -maxdepth 1 -type f \
   \( -name "${PKG_NAME}-${CURRENT}.ebuild" -o -name "${PKG_NAME}-${CURRENT}-r*.ebuild" \) \
@@ -114,9 +97,9 @@ SRC_URI="
 \t\t-> ${{P}}-aarch64.tar.xz
 \t)
 "'''
-text, count = re.subn(r'ZEN_PV=.*?\nSRC_URI=".*?\n"', replacement, text, count=1, flags=re.DOTALL)
+text, count = re.subn(r'(?:ZEN_PV|ZEN_TWILIGHT_TAG)=.*?\nSRC_URI=".*?\n"', replacement, text, count=1, flags=re.DOTALL)
 if count != 1:
-    raise SystemExit("failed to replace stable SRC_URI block")
+    raise SystemExit("failed to replace SRC_URI block")
 path.write_text(text)
 PY
 
@@ -154,5 +137,23 @@ if [[ -d files ]]; then
   done
 fi
 sort -t' ' -k1,1 -k2,2V -u "${WORK_DIR}/manifest-entries" > Manifest
+
+# Publish last, so a failed bump leaves no orphan release behind.
+if [[ "${DRY_RUN:-false}" != "true" ]]; then
+  if ! gh release view "${MIRROR_TAG}" --repo "${MIRROR_REPOSITORY}" >/dev/null 2>&1; then
+    gh release create "${MIRROR_TAG}" \
+      --repo "${MIRROR_REPOSITORY}" \
+      --target "${GITHUB_SHA:-master}" \
+      --title "Zen Twilight ${VERSION}" \
+      --notes "Immutable mirror of Zen Twilight ${VERSION} from ${UPSTREAM_REPOSITORY}:${UPSTREAM_TAG}."
+  fi
+  gh release upload "${MIRROR_TAG}" \
+    --repo "${MIRROR_REPOSITORY}" \
+    --clobber \
+    "${WORK_DIR}/zen.linux-x86_64.tar.xz" \
+    "${WORK_DIR}/zen.linux-aarch64.tar.xz"
+else
+  echo "DRY_RUN=true: skipping mirror release creation/upload"
+fi
 
 echo "=== Done: ${PKG_DIR}/${NEW_EBUILD} (${MIRROR_TAG}) ==="
